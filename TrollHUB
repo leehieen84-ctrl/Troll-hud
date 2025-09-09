@@ -1,0 +1,72 @@
+-- UNIVERSAL CLIENT SCRIPT
+-- GẮN VẬT ĐUNG ĐƯA Ở EO NGƯỜI CHƠI, CÓ MENU BẬT/TẮT
+-- Chạy bằng Executor
+
+-- Kiểm tra Player
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local LocalPlayer = Players.LocalPlayer
+local Character = LocalPlayer.Character or LocalPlayer.CharacterAdded:Wait()
+
+-- Tạo Part đung đưa
+local function createSwingingPart()
+    local part = Instance.new("Part")
+    part.Size = Vector3.new(0.3, 0.3, 1)
+    part.Color = Color3.fromRGB(255, 0, 0)
+    part.Anchored = false
+    part.CanCollide = false
+    part.Material = Enum.Material.Neon
+    part.Name = "SwingPart"
+
+    local attachment0 = Instance.new("Attachment", part)
+    local hrp = Character:WaitForChild("HumanoidRootPart")
+    local attachment1 = Instance.new("Attachment", hrp)
+
+    local constraint = Instance.new("HingeConstraint")
+    constraint.Attachment0 = attachment0
+    constraint.Attachment1 = attachment1
+    constraint.LimitsEnabled = true
+    constraint.UpperAngle = 45
+    constraint.LowerAngle = -45
+    constraint.MotorMaxTorque = 10000
+    constraint.MotorSpeed = 10
+    constraint.AngularVelocity = 1
+    constraint.Parent = part
+
+    part.Parent = workspace
+    part.Position = hrp.Position + Vector3.new(0, -1, 0)
+    return part
+end
+
+-- Menu Toggle
+local enabled = false
+local swingPart = nil
+
+-- Simple GUI Menu
+local ScreenGui = Instance.new("ScreenGui", game.CoreGui)
+local ToggleButton = Instance.new("TextButton", ScreenGui)
+ToggleButton.Size = UDim2.new(0, 120, 0, 40)
+ToggleButton.Position = UDim2.new(0, 20, 0, 100)
+ToggleButton.Text = "Bật Đung Đưa"
+ToggleButton.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+ToggleButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleButton.Font = Enum.Font.GothamBold
+ToggleButton.TextSize = 14
+
+ToggleButton.MouseButton1Click:Connect(function()
+    enabled = not enabled
+    if enabled then
+        ToggleButton.Text = "Tắt Đung Đưa"
+        swingPart = createSwingingPart()
+    else
+        ToggleButton.Text = "Bật Đung Đưa"
+        if swingPart then
+            swingPart:Destroy()
+        end
+    end
+end)
+
+-- Theo dõi nhân vật thay đổi
+LocalPlayer.CharacterAdded:Connect(function(char)
+    Character = char
+end)
